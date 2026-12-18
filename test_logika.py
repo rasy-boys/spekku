@@ -32,34 +32,11 @@ def test_filter():
 
 def test_bandingkan():
     data = L.muat_data_awal()
-    hasil = L.bandingkan_laptop(data[6], data[7], "AI")
+    hasil = L.bandingkan_laptop(data[14], data[17], "AI")
     assert len(hasil["baris"]) == 6
     assert "lebih cocok" in hasil["kesimpulan"]
     seri = L.bandingkan_laptop(data[0], data[0])
     assert all(b["pemenang"] is None for b in seri["baris"])
-
-
-def test_crud():
-    data = L.muat_data_awal()
-    n = len(data)
-    baru = {"merk": "Test", "model": "X1", "prosesor": "Intel Core i5-1235U",
-            "ram": 16, "gpu": "", "ssd": 512, "harga": 9000000}
-    ok, _ = L.kelola_data_laptop(data, "tambah", baru)
-    assert ok and len(data) == n + 1 and data[-1]["id"] == n + 1
-    ok, pesan = L.kelola_data_laptop(data, "tambah", baru)
-    assert not ok and "sudah ada" in pesan
-    ok, _ = L.kelola_data_laptop(data, "edit", {**baru, "ram": 32}, id_laptop=n + 1)
-    assert ok and data[-1]["ram"] == 32
-    ok, _ = L.kelola_data_laptop(data, "hapus", id_laptop=n + 1)
-    assert ok and len(data) == n
-    ok, _ = L.kelola_data_laptop(data, "hapus", id_laptop=999)
-    assert not ok
-
-
-def test_validasi():
-    error, _ = L.validasi_input({"merk": "", "model": "A", "prosesor": "B",
-                                 "ram": "abc", "ssd": 10, "harga": 10})
-    assert len(error) == 4
 
 
 if __name__ == "__main__":

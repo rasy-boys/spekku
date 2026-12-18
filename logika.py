@@ -1,7 +1,7 @@
 """logika.py - seluruh logika inti SpekKu (tanpa Streamlit, murni Python).
 
-Isi: kriteria kategori, dataset awal, class Laptop, validasi input,
-filter rekomendasi, perbandingan 2 laptop, dan CRUD data laptop.
+Isi: kriteria kategori, dataset laptop, class Laptop,
+filter rekomendasi, alasan skor, dan perbandingan 2 laptop.
 """
 import re
 
@@ -10,8 +10,6 @@ LABEL_CPU = {1: "Entry", 2: "Menengah", 3: "Tinggi", 4: "Sangat tinggi"}
 LABEL_GPU = {0: "Integrated", 1: "Dasar", 2: "Dedicated menengah",
              3: "Dedicated tinggi", 4: "Dedicated sangat tinggi"}
 
-# min = syarat minimal agar dianggap cocok, ideal = nilai yang dianggap "penuh",
-# bobot = porsi tiap komponen pada skor kecocokan (total 1.0).
 KRITERIA_KATEGORI = {
     "Coding": {
         "deskripsi": "Editor, compiler, Docker ringan, dan banyak tab browser.",
@@ -36,28 +34,30 @@ KRITERIA_KATEGORI = {
     },
 }
 
-# Data contoh: harga perkiraan (Rupiah), silakan disesuaikan lewat menu Kelola Data.
+# Dataset laptop marketplace Indonesia (estimasi harga baru 2026 dalam Rupiah)
 _DATA_MENTAH = [
-    ("Asus", "Vivobook 14 X1404", "AMD Ryzen 5 7520U", 8, "AMD Radeon Graphics", 512, 6999000),
-    ("Acer", "Aspire 5 A515", "Intel Core i5-1335U", 16, "Intel Iris Xe", 512, 9499000),
-    ("Lenovo", "IdeaPad Slim 3", "AMD Ryzen 5 7530U", 16, "AMD Radeon Graphics", 512, 8299000),
-    ("HP", "14s", "Intel Core i3-1315U", 8, "Intel UHD Graphics", 256, 5799000),
-    ("Lenovo", "IdeaPad Slim 5", "Intel Core 7 150U", 16, "Intel Graphics", 512, 11999000),
-    ("Asus", "Zenbook 14 OLED", "Intel Core Ultra 7 155H", 16, "Intel Arc Graphics", 1024, 16999000),
-    ("Acer", "Nitro V 15", "Intel Core i5-13420H", 16, "NVIDIA RTX 4050", 512, 14499000),
-    ("Asus", "TUF Gaming A15", "AMD Ryzen 7 7735HS", 16, "NVIDIA RTX 4060", 512, 17499000),
-    ("Lenovo", "LOQ 15", "Intel Core i5-12450H", 16, "NVIDIA RTX 3050", 512, 12999000),
-    ("HP", "Victus 15", "AMD Ryzen 5 8645HS", 16, "NVIDIA RTX 4050", 512, 13999000),
-    ("MSI", "Thin 15", "Intel Core i5-12450H", 8, "NVIDIA GTX 1650", 512, 10499000),
-    ("Apple", "MacBook Air M4", "Apple M4", 16, "Apple M4 10-core GPU", 512, 19999000),
-    ("Apple", "MacBook Pro 14 M4 Pro", "Apple M4 Pro", 24, "Apple M4 Pro 16-core GPU", 512, 32999000),
-    ("Asus", "ROG Strix G16", "Intel Core i7-14650HX", 32, "NVIDIA RTX 4070", 1024, 31999000),
-    ("Lenovo", "Legion 5", "AMD Ryzen 7 8845HS", 32, "NVIDIA RTX 4060", 1024, 24999000),
-    ("Dell", "Inspiron 14", "Intel Core 5 120U", 16, "Intel Graphics", 512, 10999000),
-    ("Axioo", "Hype 5", "AMD Ryzen 5 5625U", 8, "AMD Radeon Graphics", 256, 5499000),
-    ("Advan", "Workplus 14", "Intel Core i3-1215U", 8, "Intel UHD Graphics", 256, 4999000),
-    ("Asus", "Vivobook Pro 15 OLED", "Intel Core i7-13700H", 16, "NVIDIA RTX 4050", 1024, 17999000),
-    ("Acer", "Swift Go 14", "Intel Core Ultra 5 125H", 16, "Intel Arc Graphics", 512, 13499000),
+    ("Advan", "Workplus", "AMD Ryzen 5 6600H", 16, "AMD Radeon 660M", 512, 6999000),
+    ("Axioo", "Hype 5 AMD X5-2", "AMD Ryzen 5 7430U", 8, "AMD Radeon Graphics", 256, 5499000),
+    ("Axioo", "Hype 7 AMD X8", "AMD Ryzen 7 6800H", 16, "AMD Radeon 680M", 512, 8299000),
+    ("Acer", "Aspire Lite 14 AL14-31P", "Intel Core i3-N305", 8, "Intel UHD Graphics", 512, 5499000),
+    ("HP", "14s-dq5115TU", "Intel Core i3-1215U", 8, "Intel UHD Graphics", 512, 5899000),
+    ("Lenovo", "IdeaPad Slim 3 14", "AMD Ryzen 5 7520U", 16, "AMD Radeon Graphics", 512, 7499000),
+    ("Asus", "Vivobook 14 A1404ZA", "Intel Core i5-1235U", 16, "Intel Iris Xe", 512, 8499000),
+    ("Acer", "Aspire 5 Slim A515-58M", "Intel Core i5-13420H", 16, "Intel UHD Graphics", 512, 9299000),
+    ("Asus", "Vivobook 14 OLED A1405ZA", "Intel Core i5-12500H", 16, "Intel Iris Xe", 512, 9799000),
+    ("Dell", "Inspiron 14 5440", "Intel Core 5 120U", 16, "Intel Graphics", 512, 11499000),
+    ("Lenovo", "IdeaPad Slim 5 14", "Intel Core Ultra 5 125H", 16, "Intel Arc Graphics", 512, 12999000),
+    ("MSI", "Thin 15 B12UCX", "Intel Core i5-12450H", 8, "NVIDIA RTX 2050", 512, 9999000),
+    ("Lenovo", "LOQ 15IAX9", "Intel Core i5-12450HX", 16, "NVIDIA RTX 3050", 512, 11999000),
+    ("HP", "Victus 15 fb2000", "AMD Ryzen 5 8645HS", 16, "NVIDIA RTX 4050", 512, 13999000),
+    ("Acer", "Nitro V 15 ANV15-41", "AMD Ryzen 7 7735HS", 16, "NVIDIA RTX 4050", 512, 14499000),
+    ("Acer", "Swift Go 14 AI", "Intel Core Ultra 5 125H", 16, "Intel Arc Graphics", 512, 13499000),
+    ("Asus", "TUF Gaming A15 FA507NU", "AMD Ryzen 7 7735HS", 16, "NVIDIA RTX 4050", 512, 14999000),
+    ("MSI", "Katana 15 B13VFK", "Intel Core i7-13620H", 16, "NVIDIA RTX 4060", 1024, 17999000),
+    ("Asus", "Vivobook Pro 15 OLED N6506", "Intel Core Ultra 7 155H", 16, "NVIDIA RTX 4050", 1024, 18999000),
+    ("Apple", "MacBook Air 13 M4", "Apple M4", 16, "Apple M4 10-core GPU", 256, 17999000),
+    ("Lenovo", "Legion Slim 5 16", "AMD Ryzen 7 8845HS", 32, "NVIDIA RTX 4060", 1024, 24999000),
+    ("Asus", "ROG Strix G16 G614JIR", "Intel Core i9-14900HX", 32, "NVIDIA RTX 4070", 1024, 31999000),
 ]
 
 
@@ -131,6 +131,47 @@ class Laptop:
         total = sum(k[kunci]["bobot"] * r for kunci, r in self.rincian(kategori).items())
         return round(total * 100)
 
+    def detail_skor(self, kategori):
+        """Rincian poin kontribusi tiap komponen terhadap total skor 100."""
+        k = KRITERIA_KATEGORI[kategori]
+        rincian = self.rincian(kategori)
+        return {
+            komponen: {
+                "poin": round(k[komponen]["bobot"] * rincian[komponen] * 100, 1),
+                "maks": round(k[komponen]["bobot"] * 100),
+            }
+            for komponen in rincian
+        }
+
+    def penjelasan(self, kategori):
+        """Daftar alasan kenapa laptop ini kencang/cocok untuk kategori."""
+        alasan = []
+        k = KRITERIA_KATEGORI[kategori]
+
+        if self.cpu_tier >= k["cpu"]["ideal"]:
+            alasan.append(f"CPU kelas {LABEL_CPU[self.cpu_tier].lower()} ({self.prosesor}) sudah ideal untuk multitasking & beban {kategori.lower()}.")
+        elif self.cpu_tier >= k["cpu"]["min"]:
+            alasan.append(f"CPU kelas {LABEL_CPU[self.cpu_tier].lower()} ({self.prosesor}) sudah memenuhi standar kerja {kategori.lower()}.")
+
+        if self.ram >= k["ram"]["ideal"]:
+            alasan.append(f"RAM {self.ram} GB sangat lega, aman untuk buka banyak tab, aplikasi berat, atau dataset besar.")
+        elif self.ram >= k["ram"]["min"]:
+            alasan.append(f"RAM {self.ram} GB cukup lancar untuk kebutuhan {kategori.lower()} harian.")
+
+        if self.gpu_tier >= 3:
+            alasan.append(f"GPU kencang ({self.gpu}) sangat mempercepat render 3D, desain berat, dan komputasi AI.")
+        elif self.gpu_tier == 2:
+            alasan.append(f"GPU dedicated ({self.gpu}) membantu akselerasi desain grafis & editing lebih cepat dari integrated.")
+        elif self.gpu_tier == 1:
+            alasan.append(f"GPU {self.gpu} lebih bertenaga untuk grafis dasar dibanding iGPU standar.")
+
+        if self.ssd >= k["ssd"]["ideal"]:
+            alasan.append(f"SSD {self.ssd} GB super lega dan cepat untuk booting, proyek besar, & file aplikasi.")
+        elif self.ssd >= k["ssd"]["min"]:
+            alasan.append(f"SSD {self.ssd} GB sudah memadai untuk OS dan proyek utama.")
+
+        return alasan
+
     def kategori_cocok(self):
         return [nama for nama in KRITERIA_KATEGORI if self.memenuhi(nama)]
 
@@ -166,29 +207,6 @@ def daftar_merk(daftar):
     return sorted({d["merk"] for d in daftar})
 
 
-def validasi_input(data):
-    """Mengembalikan (daftar_error, data_bersih)."""
-    error, bersih = [], {}
-    for kunci, nama in (("merk", "Merk"), ("model", "Model"), ("prosesor", "Prosesor")):
-        nilai = str(data.get(kunci, "")).strip()
-        if not nilai:
-            error.append(f"{nama} wajib diisi.")
-        bersih[kunci] = nilai
-    bersih["gpu"] = str(data.get("gpu", "")).strip() or "Integrated"
-    batas = (("ram", "RAM", 2, 256, "GB"), ("ssd", "SSD", 64, 8192, "GB"),
-             ("harga", "Harga", 500000, 200000000, "Rupiah"))
-    for kunci, nama, kecil, besar, satuan in batas:
-        try:
-            nilai = int(data.get(kunci))
-        except (TypeError, ValueError):
-            error.append(f"{nama} harus berupa angka.")
-            continue
-        if not kecil <= nilai <= besar:
-            error.append(f"{nama} harus antara {kecil:,} dan {besar:,} {satuan}.".replace(",", "."))
-        bersih[kunci] = nilai
-    return error, bersih
-
-
 # ---------------------------------------------------------------- fitur 1 & 2
 def filter_rekomendasi(daftar, kategori, budget_max=None, merk=None):
     """Menyaring laptop sesuai kategori, budget, dan merk; urut skor tertinggi."""
@@ -202,8 +220,14 @@ def filter_rekomendasi(daftar, kategori, budget_max=None, merk=None):
         if merk and laptop.merk not in merk:
             continue
         skor = laptop.skor(kategori)
-        hasil.append({**data, "skor": skor, "label": label_skor(skor),
-                      "rincian": laptop.rincian(kategori)})
+        hasil.append({
+            **data,
+            "skor": skor,
+            "label": label_skor(skor),
+            "rincian": laptop.rincian(kategori),
+            "detail_skor": laptop.detail_skor(kategori),
+            "alasan": laptop.penjelasan(kategori),
+        })
     hasil.sort(key=lambda d: (-d["skor"], d["harga"]))
     return hasil
 
@@ -258,33 +282,3 @@ def _kesimpulan(a, b, menang_a, menang_b, kategori):
         murah, mahal = (a, b) if a.harga < b.harga else (b, a)
         teks += f" {murah.nama} lebih murah {format_rupiah(mahal.harga - murah.harga)}."
     return teks
-
-
-# ---------------------------------------------------------------- fitur 4
-def kelola_data_laptop(daftar, aksi, data=None, id_laptop=None):
-    """CRUD pada list of dictionaries. Mengembalikan (berhasil, pesan)."""
-    if aksi in ("tambah", "edit"):
-        error, bersih = validasi_input(data or {})
-        if error:
-            return False, " ".join(error)
-        nama = f"{bersih['merk']} {bersih['model']}".lower()
-        for d in daftar:
-            if f"{d['merk']} {d['model']}".lower() == nama and d["id"] != id_laptop:
-                return False, "Laptop dengan merk dan model yang sama sudah ada."
-        bersih["kategori"] = Laptop(id=0, **bersih).kategori_cocok()
-        if aksi == "tambah":
-            bersih["id"] = max((d["id"] for d in daftar), default=0) + 1
-            daftar.append(bersih)
-            return True, f"{bersih['merk']} {bersih['model']} ditambahkan."
-        target = cari_laptop(daftar, id_laptop)
-        if target is None:
-            return False, "Laptop yang akan diubah tidak ditemukan."
-        target.update(bersih)
-        return True, f"{bersih['merk']} {bersih['model']} diperbarui."
-    if aksi == "hapus":
-        for i, d in enumerate(daftar):
-            if d["id"] == id_laptop:
-                daftar.pop(i)
-                return True, f"{d['merk']} {d['model']} dihapus."
-        return False, "Laptop yang akan dihapus tidak ditemukan."
-    return False, f"Aksi '{aksi}' tidak dikenal."
