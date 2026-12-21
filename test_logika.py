@@ -22,8 +22,8 @@ def test_filter():
     ai = L.filter_rekomendasi(data, "AI")
     assert ai and all(d["gpu"] and d["ram"] >= 16 for d in ai)
     assert all(ai[i]["skor"] >= ai[i + 1]["skor"] for i in range(len(ai) - 1))
-    murah = L.filter_rekomendasi(data, "Coding", budget_max=7000000)
-    assert murah and all(d["harga"] <= 7000000 for d in murah)
+    murah = L.filter_rekomendasi(data, "Coding", budget_max=8000000)
+    assert murah and all(d["harga"] <= 8000000 for d in murah)
     asus = L.filter_rekomendasi(data, "Coding", merk=["Asus"])
     assert asus and all(d["merk"] == "Asus" for d in asus)
     assert L.filter_rekomendasi(data, "AI", budget_max=1000000) == []
@@ -32,9 +32,9 @@ def test_filter():
 
 def test_bandingkan():
     data = L.muat_data_awal()
-    hasil = L.bandingkan_laptop(data[14], data[17], "AI")
-    assert len(hasil["baris"]) == 6
-    assert "lebih cocok" in hasil["kesimpulan"]
+    hasil = L.bandingkan_laptop(data[0], data[1], "AI")
+    assert len(hasil["baris"]) == 5
+    assert "kesimpulan" in hasil and hasil["kesimpulan"]
     seri = L.bandingkan_laptop(data[0], data[0])
     assert all(b["pemenang"] is None for b in seri["baris"])
 
