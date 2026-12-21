@@ -39,17 +39,20 @@ def label_laptop(id_laptop):
     return f"{d['merk']} {d['model']} — {L.format_rupiah(d['harga'])}"
 
 def gambar(d, jenis=None):
-    kandidat = [
-        str(d["id"]),
-        d["model"].lower(),                   # contoh: "loq 15iax9"
-        d["model"].lower().replace(" ", "_"), # contoh: "loq_15iax9"
-        d["merk"].lower(),                    # contoh: "lenovo"
-    ]
-    for nama in kandidat:
-        for ext in ("jpg", "jpeg", "png", "webp"):
-            uri = uri_aset(f"assets/{nama}.{ext}")
-            if uri:
-                return uri
+    folder = Path("assets")
+    if folder.exists():
+        kandidat = {
+            str(d["id"]),
+            d["model"].lower(),
+            d["model"].lower().replace(" ", "_"),
+            d["merk"].lower(),
+        }
+        for file in folder.iterdir():
+            if file.is_file() and file.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+                if file.stem.lower() in kandidat:
+                    uri = uri_aset(str(file))
+                    if uri:
+                        return uri
     return G.uri_laptop(d["merk"], jenis or (d["kategori"][0] if d.get("kategori") else "Umum"))
 
 def teks_syarat(kat):
