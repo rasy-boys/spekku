@@ -19,45 +19,39 @@ KRITERIA_KATEGORI = {
         "gpu": {"min": 0, "ideal": 1, "bobot": 0.10},
     },
     "Desain": {
-        "deskripsi": "Photoshop, Figma, Illustrator, dan editing video ringan.",
+        "deskripsi": "Photoshop, Figma, Illustrator, dan editing video ringan (layar OLED/sRGB jadi nilai plus).",
         "cpu": {"min": 2, "ideal": 3, "bobot": 0.25},
-        "ram": {"min": 16, "ideal": 32, "bobot": 0.30},
-        "ssd": {"min": 512, "ideal": 1024, "bobot": 0.15},
-        "gpu": {"min": 2, "ideal": 3, "bobot": 0.30},
+        "ram": {"min": 16, "ideal": 16, "bobot": 0.25},
+        "ssd": {"min": 512, "ideal": 512, "bobot": 0.15},
+        "gpu": {"min": 0, "ideal": 3, "bobot": 0.35},
     },
     "AI": {
-        "deskripsi": "Melatih model, notebook data science, dan menjalankan model lokal.",
-        "cpu": {"min": 3, "ideal": 4, "bobot": 0.20},
+        "deskripsi": "Melatih model, notebook data science, dan menjalankan model lokal (butuh GPU NVIDIA CUDA).",
+        "cpu": {"min": 2, "ideal": 4, "bobot": 0.20},
         "ram": {"min": 16, "ideal": 32, "bobot": 0.25},
         "ssd": {"min": 512, "ideal": 1024, "bobot": 0.10},
-        "gpu": {"min": 3, "ideal": 4, "bobot": 0.45},
+        "gpu": {"min": 2, "ideal": 4, "bobot": 0.45},
     },
 }
 
-# Dataset laptop marketplace Indonesia (estimasi harga baru 2026 dalam Rupiah)
+# Dataset laptop mahasiswa Indonesia (Desember 2026, harga indikatif dalam Rupiah)
 _DATA_MENTAH = [
-    ("Advan", "Workplus", "AMD Ryzen 5 6600H", 16, "AMD Radeon 660M", 512, 6999000),
-    ("Axioo", "Hype 5 AMD X5-2", "AMD Ryzen 5 7430U", 8, "AMD Radeon Graphics", 256, 5499000),
-    ("Axioo", "Hype 7 AMD X8", "AMD Ryzen 7 6800H", 16, "AMD Radeon 680M", 512, 8299000),
-    ("Acer", "Aspire Lite 14 AL14-31P", "Intel Core i3-N305", 8, "Intel UHD Graphics", 512, 5499000),
-    ("HP", "14s-dq5115TU", "Intel Core i3-1215U", 8, "Intel UHD Graphics", 512, 5899000),
-    ("Lenovo", "IdeaPad Slim 3 14", "AMD Ryzen 5 7520U", 16, "AMD Radeon Graphics", 512, 7499000),
-    ("Asus", "Vivobook 14 A1404ZA", "Intel Core i5-1235U", 16, "Intel Iris Xe", 512, 8499000),
-    ("Acer", "Aspire 5 Slim A515-58M", "Intel Core i5-13420H", 16, "Intel UHD Graphics", 512, 9299000),
-    ("Asus", "Vivobook 14 OLED A1405ZA", "Intel Core i5-12500H", 16, "Intel Iris Xe", 512, 9799000),
-    ("Dell", "Inspiron 14 5440", "Intel Core 5 120U", 16, "Intel Graphics", 512, 11499000),
-    ("Lenovo", "IdeaPad Slim 5 14", "Intel Core Ultra 5 125H", 16, "Intel Arc Graphics", 512, 12999000),
-    ("MSI", "Thin 15 B12UCX", "Intel Core i5-12450H", 8, "NVIDIA RTX 2050", 512, 9999000),
-    ("Lenovo", "LOQ 15IAX9", "Intel Core i5-12450HX", 16, "NVIDIA RTX 3050", 512, 11999000),
-    ("HP", "Victus 15 fb2000", "AMD Ryzen 5 8645HS", 16, "NVIDIA RTX 4050", 512, 13999000),
-    ("Acer", "Nitro V 15 ANV15-41", "AMD Ryzen 7 7735HS", 16, "NVIDIA RTX 4050", 512, 14499000),
-    ("Acer", "Swift Go 14 AI", "Intel Core Ultra 5 125H", 16, "Intel Arc Graphics", 512, 13499000),
-    ("Asus", "TUF Gaming A15 FA507NU", "AMD Ryzen 7 7735HS", 16, "NVIDIA RTX 4050", 512, 14999000),
-    ("MSI", "Katana 15 B13VFK", "Intel Core i7-13620H", 16, "NVIDIA RTX 4060", 1024, 17999000),
-    ("Asus", "Vivobook Pro 15 OLED N6506", "Intel Core Ultra 7 155H", 16, "NVIDIA RTX 4050", 1024, 18999000),
-    ("Apple", "MacBook Air 13 M4", "Apple M4", 16, "Apple M4 10-core GPU", 256, 17999000),
-    ("Lenovo", "Legion Slim 5 16", "AMD Ryzen 7 8845HS", 32, "NVIDIA RTX 4060", 1024, 24999000),
-    ("Asus", "ROG Strix G16 G614JIR", "Intel Core i9-14900HX", 32, "NVIDIA RTX 4070", 1024, 31999000),
+    # --- Coding ---
+    ("Infinix", "XBOOK 15", "AMD Ryzen 5 5500U", 8, "AMD Radeon Graphics", 512, 7299000),
+    ("Axioo", "Hype 5 AMD X6-11", "AMD Ryzen 5 6600H", 16, "AMD Radeon 660M", 512, 8499000),
+    ("Axioo", "Hype 7 AMD X8-1", "AMD Ryzen 7 6800H", 16, "AMD Radeon 680M", 512, 9499000),
+    ("Zyrex", "D Tech Pro", "AMD Ryzen 5 6600H", 16, "AMD Integrated Graphics", 256, 8900000),
+    ("Advan", "WorkPlus Heritage", "AMD Ryzen 5 7535HS", 8, "AMD Radeon 660M", 256, 7800000),
+    ("Advan", "WorkPlus AI R7", "Ryzen 7 255", 8, "AMD Radeon 780M", 512, 9700000),
+    ("Tecno", "Megabook T1 14", "AMD Ryzen 5 7430U", 16, "AMD Radeon Graphics", 512, 8700000),
+
+    # --- Desain ---
+    ("Lenovo", "LOQ Essential 15", "Intel Core 5 205H", 16, "NVIDIA RTX 3050", 512, 15700000),
+    ("Asus", "TUF Gaming A15", "Ryzen 7 170", 16, "NVIDIA RTX 3050", 512, 17200000),
+    ("Acer", "Nitro V15", "Intel Core 7 240H", 16, "NVIDIA RTX 4050", 512, 17600000),
+
+    # --- AI / Machine Learning ---
+
 ]
 
 

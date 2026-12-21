@@ -66,6 +66,14 @@ def label_kekuatan(r):
         return "Cukup"
     return "Standar"
 
+def ringkasan_cocok(d):
+    kats = d.get("kategori") or []
+    if not kats:
+        return "Cocok untuk kebutuhan kuliah umum, mengetik dokumen, browsing, & presentasi ringan."
+    daftar_kat = ", ".join(f"<b>{escape(k)}</b>" for k in kats)
+    detail = " · ".join(escape(L.KRITERIA_KATEGORI[k]["deskripsi"].rstrip(".")) for k in kats)
+    return f"Cocok untuk {daftar_kat} — {detail}."
+
 @st.dialog("Detail & Alasan Kecocokan")
 def popup_detail_laptop(d, kat):
     alasan_html = "".join(f"<li>{escape(a)}</li>" for a in d["alasan"])
@@ -99,7 +107,7 @@ def popup_detail_laptop(d, kat):
         </div>
     </div>
     """)
-    
+
 def kartu_laptop(d, peringkat, kat):
     meter = "".join(
         f"<div class='meter'><span>{NAMA_KOMPONEN[k]}</span>"
@@ -144,6 +152,7 @@ def tampilkan_rekomendasi():
     daftar = st.session_state.daftar_laptop
     st.session_state.setdefault("kategori_aktif", KATEGORI[0])
     st.session_state.setdefault("budget_aktif", "Semua")
+    st.session_state.setdefault("urut_aktif", "Skor Tertinggi")
 
     html("<div class='kat-label'>Pilih kebutuhan kuliah</div>")
     for kol, nama_k in zip(st.columns(len(KATEGORI)), KATEGORI):
@@ -161,9 +170,21 @@ def tampilkan_rekomendasi():
             if kol.button(f"**{lb}**" if aktif_b else lb, type="primary" if aktif_b else "secondary", use_container_width=True, key=f"btn_b_{lb}"):
                 st.session_state.budget_aktif = lb; st.rerun()
         budget = PILIHAN_BUDGET[st.session_state.budget_aktif]
+
         c1, c2 = st.columns([1.2, 1.8])
         merk = c1.multiselect("Filter Merk", L.daftar_merk(daftar), placeholder="Semua merk", key="merk")
         cari = c2.text_input("Cari model / CPU / GPU", placeholder="Contoh: RTX 4050, Ryzen 7, IdeaPad", key="kata_cari").strip().lower()
+
+        html("<div style='font-size:0.84rem;font-weight:700;color:#475569;margin:0.65rem 0 0.45rem'>Urutkan tampilan</div>")
+        opsi_urut = [
+            ("Skor Tertinggi", ":material/star:"),
+            ("Termurah", ":material/arrow_downward:"),
+            ("Termahal", ":material/arrow_upward:"),
+        ]
+        for kol, (label_u, ikon_u) in zip(st.columns(len(opsi_urut)), opsi_urut):
+            aktif_u = st.session_state.urut_aktif == label_u
+            if kol.button(f"**{label_u}**" if aktif_u else label_u, icon=ikon_u, type="primary" if aktif_u else "secondary", use_container_width=True, key=f"btn_urut_{label_u}"):
+                st.session_state.urut_aktif = label_u; st.rerun()
 
     hasil = L.filter_rekomendasi(daftar, kat, budget, merk or None)
     if cari:
@@ -175,15 +196,21 @@ def tampilkan_rekomendasi():
         st.warning(f"Belum ada laptop **{kat}** yang sesuai filter. {pesan}", icon=":material/info:")
         return
 
+    urut = st.session_state.urut_aktif
+    if urut == "Termurah":
+        hasil.sort(key=lambda d: (d["harga"], -d["skor"]))
+    elif urut == "Termahal":
+        hasil.sort(key=lambda d: (-d["harga"], -d["skor"]))
+
     html(f"""<div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-label">Cocok Ditemukan</div><div class="kpi-val green">{len(hasil)} Laptop</div></div>
         <div class="kpi-card"><div class="kpi-label">Harga Termurah</div><div class="kpi-val">{L.format_rupiah(min(d['harga'] for d in hasil))}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Skor Tertinggi</div><div class="kpi-val green">{hasil[0]['skor']}/100</div></div>
+        <div class="kpi-card"><div class="kpi-label">Skor Tertinggi</div><div class="kpi-val green">{max(d['skor'] for d in hasil)}/100</div></div>
     </div>""")
 
     per_hal = 9
     total_hal = max(1, (len(hasil) + per_hal - 1) // per_hal)
-    kunci = (kat, budget, tuple(sorted(merk or [])), cari)
+    kunci = (kat, budget, tuple(sorted(merk or [])), cari, urut)
     if st.session_state.get("filter_terakhir") != kunci:
         st.session_state.halaman_rekom, st.session_state.filter_terakhir = 1, kunci
     hal = min(st.session_state.get("halaman_rekom", 1), total_hal)
@@ -215,21 +242,31 @@ def tampilkan_rekomendasi():
 def tampilkan_perbandingan():
     daftar, ids = st.session_state.daftar_laptop, [d["id"] for d in st.session_state.daftar_laptop]
     with st.container(border=True):
-        c1, c2, c3 = st.columns(3)
-        id_a, id_b = c1.selectbox("Laptop A", ids, index=12, format_func=label_laptop, key="bd_a"), c2.selectbox("Laptop B", ids, index=14, format_func=label_laptop, key="bd_b")
-        pilihan = c3.selectbox("Nilai untuk kebutuhan", ["Tanpa kategori"] + KATEGORI, key="bd_kat")
+        c1, c2 = st.columns(2)
+        id_a = c1.selectbox("Laptop A", ids, index=0, format_func=label_laptop, key="bd_a")
+        id_b = c2.selectbox("Laptop B", ids, index=1 if len(ids) > 1 else 0, format_func=label_laptop, key="bd_b")
     if id_a == id_b:
         return st.warning("Pilih dua laptop yang berbeda untuk dibandingkan.", icon=":material/info:")
 
-    a, b, kat = L.cari_laptop(daftar, id_a), L.cari_laptop(daftar, id_b), None if pilihan == "Tanpa kategori" else pilihan
-    hasil = L.bandingkan_laptop(a, b, kat)
+    a, b = L.cari_laptop(daftar, id_a), L.cari_laptop(daftar, id_b)
+    hasil = L.bandingkan_laptop(a, b, None)
     for kol, d in zip(st.columns(2), (a, b)):
-        with kol: html(f"<div class='vs-card'><img src='{gambar(d, kat)}' alt='{escape(d['model'])}'><h4>{escape(d['merk'])} {escape(d['model'])}</h4><div class='vs-price'>{L.format_rupiah(d['harga'])}</div></div>")
+        with kol:
+            html(f"<div class='vs-card'><img src='{gambar(d)}' alt='{escape(d['model'])}'><h4>{escape(d['merk'])} {escape(d['model'])}</h4><div class='vs-price'>{L.format_rupiah(d['harga'])}</div></div>")
     baris = "".join(
         f"<tr><td class='aspek'>{r['aspek']}</td><td{' class=unggul' if r['pemenang']=='a' else ''}>{escape(r['a'])}{' ✓' if r['pemenang']=='a' else ''}</td>"
         f"<td{' class=unggul' if r['pemenang']=='b' else ''}>{escape(r['b'])}{' ✓' if r['pemenang']=='b' else ''}</td></tr>" for r in hasil["baris"]
     )
     html(f"<table class='vs'>{baris}</table><div class='vs-verdict'>Kesimpulan: {escape(hasil['kesimpulan'])}</div>")
+
+    st.write("")
+    for kol, d in zip(st.columns(2), (a, b)):
+        with kol:
+            html(f"""<div class='syarat-bar' style='margin:0;height:100%;flex-direction:column;align-items:flex-start;gap:.25rem'>
+                <div style='font-weight:800;color:#0F172A;font-size:.86rem'>{escape(d['merk'])} {escape(d['model'])} cocok untuk:</div>
+                <div style='font-size:.82rem;line-height:1.45'>{ringkasan_cocok(d)}</div>
+            </div>""")
+
     st.caption("Sel hijau dengan tanda centang menunjukkan aspek yang lebih unggul (untuk harga, nominal lebih murah lebih unggul).")
 
 # --- State & Topbar ---
