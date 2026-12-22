@@ -46,6 +46,17 @@ def test_format_dan_ram():
     assert L.nilai_ram(16, "DDR5") > L.nilai_ram(16, "DDR4")
 
 
+def test_inheritance_dan_rekursi():
+    data = L.muat_data_awal()
+    for d in data:
+        laptop = L.buat_laptop(d)
+        assert isinstance(laptop, L.Laptop)
+        assert isinstance(laptop, L.LaptopGaming) == (laptop.gpu_tier >= 2)
+    assert L.cari_laptop(data, data[-1]["id"]) == data[-1]
+    assert L.cari_laptop(data, 999) is None
+    assert L.cari_laptop([], 1) is None
+
+
 if __name__ == "__main__":
     for nama, fungsi in list(globals().items()):
         if nama.startswith("test_"):

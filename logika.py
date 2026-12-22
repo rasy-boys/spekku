@@ -82,6 +82,11 @@ def tingkat_cpu(prosesor):
         tingkat = min(4, tingkat + 1)
     elif re.search(r"\d{3,4}h(s)?\b", p):
         tingkat = min(4, tingkat + 0.5)
+
+    # Bonus kecil untuk Intel Core Series 1/2 (penamaan 3 digit baru) & Ryzen AI/seri 200
+    if re.search(r"core\s*[3579]\s*[12]\d{2}", p) or re.search(r"ryzen\s*[3579]\s*2\d{2}", p):
+        tingkat = min(4, tingkat + 0.2)
+
     return tingkat
 
 
@@ -193,6 +198,22 @@ class Laptop:
         return [nama for nama in KRITERIA_KATEGORI if self.memenuhi(nama)]
 
 
+class LaptopGaming(Laptop):
+    """Turunan Laptop (inheritance) untuk laptop dengan GPU dedicated kelas 2 ke atas."""
+
+    def penjelasan(self, kategori):
+        alasan = super().penjelasan(kategori)  # pakai alasan dari class induk
+        alasan.append("Termasuk laptop gaming, jadi sistem pendinginnya umumnya lebih siap untuk beban berat.")
+        return alasan
+
+
+def buat_laptop(data):
+    """Membuat objek Laptop atau LaptopGaming sesuai kelas GPU."""
+    if tingkat_gpu(data["gpu"]) >= 2:
+        return LaptopGaming(**data)
+    return Laptop(**data)
+
+
 def label_skor(skor):
     if skor >= 85:
         return "Sangat cocok"
@@ -222,11 +243,13 @@ def muat_data_awal():
     return daftar
 
 
-def cari_laptop(daftar, id_laptop):
-    for data in daftar:
-        if data["id"] == id_laptop:
-            return data
-    return None
+def cari_laptop(daftar, id_laptop, indeks=0):
+    """Mencari laptop berdasarkan id secara rekursif."""
+    if indeks >= len(daftar):          # basis: data habis, tidak ketemu
+        return None
+    if daftar[indeks]["id"] == id_laptop:  # basis: ketemu
+        return daftar[indeks]
+    return cari_laptop(daftar, id_laptop, indeks + 1)  # rekursi ke data berikutnya
 
 
 def daftar_merk(daftar):
@@ -238,7 +261,7 @@ def filter_rekomendasi(daftar, kategori, budget_max=None, merk=None):
     """Menyaring laptop sesuai kategori, budget, dan merk; urut skor tertinggi."""
     hasil = []
     for data in daftar:
-        laptop = Laptop(**data)
+        laptop = buat_laptop(data)
         if not laptop.memenuhi(kategori):
             continue
         if budget_max and laptop.harga > budget_max:
@@ -267,7 +290,7 @@ def harga_termurah(daftar, kategori, merk=None):
 # ---------------------------------------------------------------- fitur 3
 def bandingkan_laptop(data_a, data_b, kategori=None):
     """Membandingkan dua laptop; mengembalikan baris tabel dan kesimpulan."""
-    a, b = Laptop(**data_a), Laptop(**data_b)
+    a, b = buat_laptop(data_a), buat_laptop(data_b)
     aspek = [
         ("Prosesor", a.prosesor, b.prosesor, a.cpu_tier, b.cpu_tier, True),
         ("RAM", a.teks_ram, b.teks_ram, nilai_ram(a.ram, a.jenis_ram), nilai_ram(b.ram, b.jenis_ram), True),
