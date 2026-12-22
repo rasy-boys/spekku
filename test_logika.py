@@ -4,8 +4,8 @@ import logika as L
 
 def test_tingkat():
     assert L.tingkat_cpu("Intel Core i5-1335U") == 2
-    assert L.tingkat_cpu("AMD Ryzen 7 7735HS") == 3
-    assert L.tingkat_cpu("Intel Core Ultra 7 155H") == 3
+    assert L.tingkat_cpu("AMD Ryzen 7 7735HS") == 3.5  # seri H/HS +0.5
+    assert L.tingkat_cpu("Intel Core Ultra 7 155H") == 3.5
     assert L.tingkat_cpu("Intel Core 5 120U") == 2
     assert L.tingkat_cpu("Intel Core i7-14650HX") == 4
     assert L.tingkat_cpu("Apple M4 Pro") == 4
@@ -15,6 +15,7 @@ def test_tingkat():
     assert L.tingkat_gpu("NVIDIA GTX 1650") == 1
     assert L.tingkat_gpu("AMD Radeon Graphics") == 0
     assert L.tingkat_gpu("Intel Iris Xe") == 0
+    assert L.tingkat_gpu("AMD Radeon 680M") == 0.5  # iGPU modern
 
 
 def test_filter():
@@ -33,10 +34,16 @@ def test_filter():
 def test_bandingkan():
     data = L.muat_data_awal()
     hasil = L.bandingkan_laptop(data[0], data[1], "AI")
-    assert len(hasil["baris"]) == 5
+    assert len(hasil["baris"]) == 6  # 5 aspek + baris Skor AI
+    assert len(L.bandingkan_laptop(data[0], data[1])["baris"]) == 5
     assert "kesimpulan" in hasil and hasil["kesimpulan"]
     seri = L.bandingkan_laptop(data[0], data[0])
     assert all(b["pemenang"] is None for b in seri["baris"])
+
+
+def test_format_dan_ram():
+    assert L.format_rupiah(7299000) == "Rp 7.299.000"
+    assert L.nilai_ram(16, "DDR5") > L.nilai_ram(16, "DDR4")
 
 
 if __name__ == "__main__":
