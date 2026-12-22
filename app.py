@@ -50,6 +50,10 @@ def html(teks):
     st.markdown(" ".join(b.strip() for b in teks.splitlines()), unsafe_allow_html=True)
 
 
+def label_ram(d):
+    return f"{d['ram']} GB {d.get('jenis_ram', '')}".strip()
+
+
 def label_laptop(id_laptop):
     d = L.cari_laptop(st.session_state.daftar_laptop, id_laptop)
     return f"{d['merk']} {d['model']} — {L.format_rupiah(d['harga'])}"
@@ -117,7 +121,7 @@ def popup_detail_laptop(d, kat):
                 <div class="pop-spek">
                     <span><b>CPU:</b> {escape(d['prosesor'])}</span>
                     <span><b>GPU:</b> {escape(d['gpu'])}</span>
-                    <span><b>RAM:</b> {d['ram']} GB</span>
+                    <span><b>RAM:</b> {escape(label_ram(d))}</span>
                     <span><b>SSD:</b> {d['ssd']} GB</span>
                 </div>
             </div>
@@ -162,7 +166,7 @@ def kartu_laptop(d, peringkat, kat):
             <div class="spek-grid">
                 <div class="spek-item"><span class="spek-k">CPU</span><span class="spek-v">{escape(d['prosesor'])}</span></div>
                 <div class="spek-item"><span class="spek-k">GPU</span><span class="spek-v">{escape(d['gpu'])}</span></div>
-                <div class="spek-item"><span class="spek-k">RAM</span><span class="spek-v">{d['ram']} GB</span></div>
+                <div class="spek-item"><span class="spek-k">RAM</span><span class="spek-v">{escape(label_ram(d))}</span></div>
                 <div class="spek-item"><span class="spek-k">SSD</span><span class="spek-v">{d['ssd']} GB</span></div>
             </div>
             <div class="meter-head">Kekuatan Tiap Bagian</div>
@@ -243,7 +247,7 @@ def tampilkan_rekomendasi():
 
     hasil = L.filter_rekomendasi(daftar, kat, budget, merk or None)
     if cari:
-        hasil = [d for d in hasil if cari in f"{d['merk']} {d['model']} {d['prosesor']} {d['gpu']}".lower()]
+        hasil = [d for d in hasil if cari in f"{d['merk']} {d['model']} {d['prosesor']} {d['gpu']} {d.get('jenis_ram', '')}".lower()]
 
     if not hasil:
         tm = L.harga_termurah(daftar, kat, merk or None)
@@ -299,7 +303,7 @@ def tampilkan_rekomendasi():
             "Peringkat": i,
             "Laptop": f"{d['merk']} {d['model']}",
             "Prosesor": d["prosesor"],
-            "RAM (GB)": d["ram"],
+            "RAM": label_ram(d),
             "GPU": d["gpu"],
             "SSD (GB)": d["ssd"],
             "Harga (Rp)": d["harga"],

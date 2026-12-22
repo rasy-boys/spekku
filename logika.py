@@ -35,20 +35,21 @@ KRITERIA_KATEGORI = {
 }
 
 # Dataset laptop mahasiswa Indonesia (Desember 2026, harga indikatif dalam Rupiah)
+# Format: (merk, model, cpu, ram, jenis_ram, gpu, ssd, harga)
 _DATA_MENTAH = [
     # --- Coding ---
-    ("Infinix", "XBOOK 15", "AMD Ryzen 5 5500U", 8, "AMD Radeon Graphics", 512, 7299000),
-    ("Axioo", "Hype 5 AMD X6-11", "AMD Ryzen 5 6600H", 16, "AMD Radeon 660M", 512, 8499000),
-    ("Axioo", "Hype 7 AMD X8-1", "AMD Ryzen 7 6800H", 16, "AMD Radeon 680M", 512, 9499000),
-    ("Zyrex", "D Tech Pro", "AMD Ryzen 5 6600H", 16, "AMD Integrated Graphics", 256, 8900000),
-    ("Advan", "WorkPlus Heritage", "AMD Ryzen 5 7535HS", 8, "AMD Radeon 660M", 256, 7800000),
-    ("Advan", "WorkPlus AI R7", "Ryzen 7 255", 8, "AMD Radeon 780M", 512, 9700000),
-    ("Tecno", "Megabook T1 14", "AMD Ryzen 5 7430U", 16, "AMD Radeon Graphics", 512, 8700000),
+    ("Infinix", "XBOOK 15", "AMD Ryzen 5 5500U", 8, "DDR4", "AMD Radeon Graphics", 512, 7299000),
+    ("Axioo", "Hype 5 AMD X6-11", "AMD Ryzen 5 6600H", 16, "DDR5", "AMD Radeon 660M", 512, 8499000),
+    ("Axioo", "Hype 7 AMD X8-1", "AMD Ryzen 7 6800H", 16, "DDR5", "AMD Radeon 680M", 512, 9499000),
+    ("Zyrex", "D Tech Pro", "AMD Ryzen 5 6600H", 16, "LPDDR5", "AMD Integrated Graphics", 256, 8200000),
+    ("Advan", "WorkPlus Heritage", "AMD Ryzen 5 7535HS", 8, "LPDDR5", "AMD Radeon 660M", 256, 7800000),
+    ("Advan", "WorkPlus AI R7", "Ryzen 7 255", 8, "LPDDR5X", "AMD Radeon 780M", 512, 9700000),
+    ("Tecno", "Megabook T1 14", "AMD Ryzen 5 7430U", 16, "DDR4", "AMD Radeon Graphics", 512, 8700000),
 
     # --- Desain ---
-    ("Lenovo", "LOQ Essential 15", "Intel Core 5 205H", 16, "NVIDIA RTX 3050", 512, 15700000),
-    ("Asus", "TUF Gaming A15", "Ryzen 7 170", 16, "NVIDIA RTX 3050", 512, 17200000),
-    ("Acer", "Nitro V15", "Intel Core 7 240H", 16, "NVIDIA RTX 4050", 512, 17600000),
+    ("Lenovo", "LOQ Essential 15", "Intel Core 5 205H", 16, "DDR5", "NVIDIA RTX 3050", 512, 15700000),
+    ("Asus", "TUF Gaming A15", "Ryzen 7 170", 16, "DDR5", "NVIDIA RTX 3050", 512, 17200000),
+    ("Acer", "Nitro V15", "Intel Core 7 240H", 16, "DDR5", "NVIDIA RTX 4050", 512, 17600000),
 
     # --- AI / Machine Learning ---
 
@@ -58,6 +59,13 @@ _DATA_MENTAH = [
 # ---------------------------------------------------------------- helper
 def format_rupiah(angka):
     return "Rp " + f"{int(angka):,}".replace(",", ".")
+
+
+def nilai_ram(ram, jenis_ram=""):
+    """Menghitung skor efektif RAM: kapasitas (GB) jadi utama, DDR5/LPDDR5 jadi nilai tambah."""
+    j = (jenis_ram or "").lower()
+    bonus = 0.5 if ("ddr5" in j or "lpddr5" in j) else 0
+    return ram + bonus
 
 
 def tingkat_cpu(prosesor):
@@ -77,7 +85,7 @@ def tingkat_cpu(prosesor):
 
 
 def tingkat_gpu(gpu):
-    """Menebak kelas GPU (0-4) dari nama GPU; 0 = integrated."""
+    """Menebak kelas GPU (0-4) dari nama GPU; 0 = integrated dasar."""
     g = gpu.lower()
     if "apple" in g:
         return 4 if re.search(r"\b(pro|max|ultra)\b", g) else 3
@@ -89,19 +97,30 @@ def tingkat_gpu(gpu):
         return 3
     if "gtx" in g or re.search(r"\bmx\s*\d", g) or re.search(r"\barc\b", g):
         return 1
+    if "780m" in g:
+        return 0.7
+    if "680m" in g:
+        return 0.5
+    if "660m" in g:
+        return 0.3
     return 0
 
 
 # ---------------------------------------------------------------- class
 class Laptop:
-    def __init__(self, id, merk, model, prosesor, ram, gpu, ssd, harga, **_):
+    def __init__(self, id, merk, model, prosesor, ram, gpu, ssd, harga, jenis_ram="", **_):
         self.id, self.merk, self.model = id, merk, model
         self.prosesor, self.ram, self.gpu = prosesor, ram, gpu
         self.ssd, self.harga = ssd, harga
+        self.jenis_ram = jenis_ram
 
     @property
     def nama(self):
         return f"{self.merk} {self.model}"
+
+    @property
+    def teks_ram(self):
+        return f"{self.ram} GB {self.jenis_ram}".strip()
 
     @property
     def cpu_tier(self):
@@ -151,9 +170,9 @@ class Laptop:
             alasan.append(f"CPU kelas {label_cpu} ({self.prosesor}) sudah memenuhi standar kerja {kategori.lower()}.")
 
         if self.ram >= k["ram"]["ideal"]:
-            alasan.append(f"RAM {self.ram} GB sangat lega, aman untuk buka banyak tab, aplikasi berat, atau dataset besar.")
+            alasan.append(f"RAM {self.teks_ram} sangat lega, aman untuk buka banyak tab, aplikasi berat, atau dataset besar.")
         elif self.ram >= k["ram"]["min"]:
-            alasan.append(f"RAM {self.ram} GB cukup lancar untuk kebutuhan {kategori.lower()} harian.")
+            alasan.append(f"RAM {self.teks_ram} cukup lancar untuk kebutuhan {kategori.lower()} harian.")
 
         if self.gpu_tier >= 3:
             alasan.append(f"GPU kencang ({self.gpu}) sangat mempercepat render 3D, desain berat, dan komputasi AI.")
@@ -185,9 +204,18 @@ def label_skor(skor):
 def muat_data_awal():
     """Membuat list of dictionaries dari dataset awal."""
     daftar = []
-    for i, (merk, model, cpu, ram, gpu, ssd, harga) in enumerate(_DATA_MENTAH, start=1):
-        data = {"id": i, "merk": merk, "model": model, "prosesor": cpu,
-                "ram": ram, "gpu": gpu, "ssd": ssd, "harga": harga}
+    for i, (merk, model, cpu, ram, jenis_ram, gpu, ssd, harga) in enumerate(_DATA_MENTAH, start=1):
+        data = {
+            "id": i,
+            "merk": merk,
+            "model": model,
+            "prosesor": cpu,
+            "ram": ram,
+            "jenis_ram": jenis_ram,
+            "gpu": gpu,
+            "ssd": ssd,
+            "harga": harga,
+        }
         data["kategori"] = Laptop(**data).kategori_cocok()
         daftar.append(data)
     return daftar
@@ -241,7 +269,7 @@ def bandingkan_laptop(data_a, data_b, kategori=None):
     a, b = Laptop(**data_a), Laptop(**data_b)
     aspek = [
         ("Prosesor", a.prosesor, b.prosesor, a.cpu_tier, b.cpu_tier, True),
-        ("RAM", f"{a.ram} GB", f"{b.ram} GB", a.ram, b.ram, True),
+        ("RAM", a.teks_ram, b.teks_ram, nilai_ram(a.ram, a.jenis_ram), nilai_ram(b.ram, b.jenis_ram), True),
         ("GPU", a.gpu, b.gpu, a.gpu_tier, b.gpu_tier, True),
         ("SSD", f"{a.ssd} GB", f"{b.ssd} GB", a.ssd, b.ssd, True),
         ("Harga", format_rupiah(a.harga), format_rupiah(b.harga), a.harga, b.harga, False),
