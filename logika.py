@@ -71,6 +71,8 @@ def tingkat_cpu(prosesor):
     tingkat = peta[int(cocok.group(1))] if cocok else 1
     if "hx" in p:
         tingkat = min(4, tingkat + 1)
+    elif re.search(r"\d{3,4}h(s)?\b", p):
+        tingkat = min(4, tingkat + 0.5)
     return tingkat
 
 
@@ -141,11 +143,12 @@ class Laptop:
         """Daftar alasan kenapa laptop ini kencang/cocok untuk kategori."""
         alasan = []
         k = KRITERIA_KATEGORI[kategori]
+        label_cpu = LABEL_CPU[int(self.cpu_tier)].lower()
 
         if self.cpu_tier >= k["cpu"]["ideal"]:
-            alasan.append(f"CPU kelas {LABEL_CPU[self.cpu_tier].lower()} ({self.prosesor}) sudah ideal untuk multitasking & beban {kategori.lower()}.")
+            alasan.append(f"CPU kelas {label_cpu} ({self.prosesor}) sudah ideal untuk multitasking & beban {kategori.lower()}.")
         elif self.cpu_tier >= k["cpu"]["min"]:
-            alasan.append(f"CPU kelas {LABEL_CPU[self.cpu_tier].lower()} ({self.prosesor}) sudah memenuhi standar kerja {kategori.lower()}.")
+            alasan.append(f"CPU kelas {label_cpu} ({self.prosesor}) sudah memenuhi standar kerja {kategori.lower()}.")
 
         if self.ram >= k["ram"]["ideal"]:
             alasan.append(f"RAM {self.ram} GB sangat lega, aman untuk buka banyak tab, aplikasi berat, atau dataset besar.")
