@@ -52,6 +52,9 @@ _DATA_MENTAH = [
     ("Acer", "Nitro V15", "Intel Core 7 240H", 16, "DDR5", "NVIDIA RTX 4050", 512, 17600000),
 
     # --- AI / Machine Learning ---
+    ("Lenovo", "Yoga Slim 7 14AKP10",
+ "AMD Ryzen AI 5 330", 16, "LPDDR5X",
+ "AMD Radeon 820M", 512, 19999000),
 
 ]
 
