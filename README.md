@@ -1,32 +1,55 @@
-# SpekKu
+# SpekKu: Rekomendasi Laptop Mahasiswa
 
-Aplikasi rekomendasi dan perbandingan spesifikasi laptop untuk mahasiswa.
-Proyek Akhir Dasar-Dasar Pemrograman, Kelompok 1 (KODE), TI 02 Pagi, STT Terpadu Nurul Fikri.
+SpekKu adalah aplikasi web untuk membantu mahasiswa memilih laptop sesuai kebutuhan (Coding, Desain, atau AI) dan budget. Setiap laptop diberi skor kecocokan 0-100 beserta alasannya. Dibuat dengan Python dan Streamlit sebagai Proyek Akhir Dasar-Dasar Pemrograman (DDP).
+
+**Aplikasi online:** https://spekku-ynuucdfn7lhsktrccfrdhk.streamlit.app/
 
 ## Fitur
-1. **Rekomendasi** laptop sesuai kebutuhan kuliah (Coding, Desain, AI) dengan skor kecocokan 0-100.
-2. **Filter** berdasarkan budget maksimal dan merk.
-3. **Bandingkan 2 laptop** berdampingan beserta kesimpulan.
-4. **Kelola data** laptop: tambah, edit, hapus (tersimpan selama sesi berjalan), unduh CSV.
 
-## Struktur
+- **Filter dan rekomendasi:** pilih kategori, budget, merk, dan kata kunci, lalu lihat laptop yang cocok lengkap dengan skornya.
+- **Urutkan tampilan:** skor tertinggi, harga termurah, atau harga termahal.
+- **Detail dan alasan kecocokan:** pop-up berisi foto, spesifikasi, skor, dan alasan laptop itu cocok.
+- **Bandingkan 2 laptop:** tabel spesifikasi berdampingan, pemenang tiap aspek, dan kesimpulan.
+
+## Struktur proyek
+
 | File | Isi |
-|------|-----|
-| `logika.py` | Backend murni Python: class `Laptop`, `KRITERIA_KATEGORI`, `muat_data_awal()`, `validasi_input()`, `filter_rekomendasi()`, `bandingkan_laptop()`, `kelola_data_laptop()` |
-| `app.py` | Antarmuka Streamlit: `tampilkan_rekomendasi()`, `tampilkan_perbandingan()`, `tampilkan_kelola_data()` |
-| `test_logika.py` | Pengujian logika |
+|---|---|
+| `app.py` | Tampilan Streamlit (kartu, pop-up, halaman bandingkan) |
+| `logika.py` | Data laptop, class `Laptop`, perhitungan skor, filter, dan perbandingan |
+| `ilustrasi.py` | Pengambilan foto laptop dan warna merk |
+| `style.css` | Gaya tampilan |
+| `assets/` | Foto laptop |
+| `test_logika.py` | Pengujian fungsi logika |
+| `requirements.txt` | Daftar library yang dibutuhkan |
 
-## Cara menjalankan
-```
-pip install -r requirements.txt
-python -m streamlit run app.py
-python test_logika.py
-```
+## Menjalankan di komputer
 
-## Cara kerja skor
-Tiap kategori punya syarat minimal dan nilai ideal untuk prosesor, RAM, SSD, dan GPU
-(lihat `KRITERIA_KATEGORI`). Laptop yang memenuhi semua syarat minimal lolos, lalu skornya
-dihitung dari kedekatan tiap komponen ke nilai ideal dikali bobot. Kelas prosesor dan GPU
-ditebak dari nama (misal Ryzen 5 = menengah, RTX 4060 = dedicated tinggi).
+1. Pasang Python, lalu clone repositori ini:
+   ```
+   git clone https://github.com/rasy-boys/spekku.git
+   cd spekku
+   ```
+2. Pasang library:
+   ```
+   pip install -r requirements.txt
+   ```
+3. Jalankan aplikasi:
+   ```
+   python -m streamlit run app.py
+   ```
 
-Catatan: harga pada dataset awal adalah perkiraan, silakan perbarui lewat tab Kelola data.
+Untuk menjalankan pengujian logika: `python test_logika.py`
+
+## Tim
+
+Kelompok 1, Dasar-Dasar Pemrograman, STT Terpadu Nurul Fikri
+
+- Muhamad Rasya Fattah Ar Rizqy (0110226094)
+- Tinuk Nike Widi Asmoro (0110226031)
+- Afdiah Hasanah Lubis (0110226081)
+- Abdullah Azzam (0110226028)
+
+## Keterbatasan
+
+Data laptop masih statis (ada di `logika.py`), sehingga harga diperbarui manual lewat kode.
