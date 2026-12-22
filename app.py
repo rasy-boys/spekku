@@ -206,7 +206,28 @@ def tampilkan_rekomendasi():
     html(f"<div class='syarat-bar'>{teks_syarat(kat)}</div>")
 
     with st.container(border=True):
-        html("<div style='font-size:0.84rem;font-weight:700;color:#475569;margin-bottom:0.5rem'>Rentang budget maksimal</div>")
+        # Baris 1: Filter Merk & Cari berdasarkan nama laptop (di atas Budget)
+        c_merk, c_cari = st.columns([1.2, 1.8])
+        with c_merk:
+            html("<div style='font-size:0.84rem;font-weight:700;color:#475569;margin-bottom:0.35rem'>Filter merk</div>")
+            merk = st.multiselect(
+                "Filter Merk",
+                L.daftar_merk(daftar),
+                placeholder="Semua merk",
+                label_visibility="collapsed",
+                key="merk",
+            )
+        with c_cari:
+            html("<div style='font-size:0.84rem;font-weight:700;color:#475569;margin-bottom:0.35rem'>Cari nama laptop</div>")
+            cari = st.text_input(
+                "Cari nama laptop",
+                placeholder="Contoh: Hype 7, LOQ, Nitro V15",
+                label_visibility="collapsed",
+                key="kata_cari",
+            ).strip().lower()
+
+        # Baris 2: Rentang budget maksimal
+        html("<div style='font-size:0.84rem;font-weight:700;color:#475569;margin:0.65rem 0 0.45rem'>Rentang budget maksimal</div>")
         for kol, lb in zip(st.columns(len(PILIHAN_BUDGET)), PILIHAN_BUDGET):
             aktif_b = st.session_state.budget_aktif == lb
             if kol.button(
@@ -219,14 +240,7 @@ def tampilkan_rekomendasi():
                 st.rerun()
         budget = PILIHAN_BUDGET[st.session_state.budget_aktif]
 
-        c1, c2 = st.columns([1.2, 1.8])
-        merk = c1.multiselect("Filter Merk", L.daftar_merk(daftar), placeholder="Semua merk", key="merk")
-        cari = c2.text_input(
-            "Cari model / CPU / GPU",
-            placeholder="Contoh: RTX 4050, Ryzen 7, IdeaPad",
-            key="kata_cari",
-        ).strip().lower()
-
+        # Baris 3: Urutkan tampilan
         html("<div style='font-size:0.84rem;font-weight:700;color:#475569;margin:0.65rem 0 0.45rem'>Urutkan tampilan</div>")
         opsi_urut = [
             ("Skor Tertinggi", ":material/star:"),
@@ -247,7 +261,7 @@ def tampilkan_rekomendasi():
 
     hasil = L.filter_rekomendasi(daftar, kat, budget, merk or None)
     if cari:
-        hasil = [d for d in hasil if cari in f"{d['merk']} {d['model']} {d['prosesor']} {d['gpu']} {d.get('jenis_ram', '')}".lower()]
+        hasil = [d for d in hasil if cari in f"{d['merk']} {d['model']}".lower()]
 
     if not hasil:
         tm = L.harga_termurah(daftar, kat, merk or None)
